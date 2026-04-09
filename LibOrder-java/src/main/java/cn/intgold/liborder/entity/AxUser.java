@@ -15,13 +15,7 @@ public class AxUser {
     private Integer userStatus;
     private String userName;
     private String userMobile;
-    private String userWork;
-    private String userCity;
-    private String userTrade;
     private Integer userLoginCnt;
     private Long userLoginTime;
     private Long userAddTime;
-    private String userAddIp;
-    private Long userEditTime;
-    private String userEditIp;
 }

@@ -10,8 +10,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.*;
 
 @Slf4j
@@ -23,14 +27,39 @@ public class DataInitService implements ApplicationRunner {
     private final AxAdminMapper adminMapper;
     private final AxNewsMapper newsMapper;
     private final AxMeetMapper meetMapper;
+    private final AxMerchantMapper merchantMapper;
     private final AppProperties appProperties;
+    private final DataSource dataSource;
 
     @Override
     public void run(ApplicationArguments args) {
+        ensureColumns();
         String pid = appProperties.getDefaultPid();
         initSetup(pid);
         initAdmin(pid);
+        initDemoMerchant();
         seedDemoIfEmpty(pid);
+    }
+
+    /** 安全地补齐可能缺少的数据库列 */
+    private void ensureColumns() {
+        String[] alters = {
+            "ALTER TABLE ax_setup ADD COLUMN setup_config TEXT",
+            "ALTER TABLE ax_merchant ADD COLUMN must_change_pwd INT DEFAULT 0",
+        };
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+            for (String sql : alters) {
+                try {
+                    stmt.execute(sql);
+                    log.info("[DataInit] Executed: {}", sql);
+                } catch (Exception ignore) {
+                    // column already exists, safe to ignore
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[DataInit] ensureColumns failed: {}", e.getMessage());
+        }
     }
 
     private void initSetup(String pid) {
@@ -68,6 +97,27 @@ public class DataInitService implements ApplicationRunner {
         a.setAdminEditTime(TimeUtil.nowMs());
         adminMapper.insert(a);
         log.info("Initialized ax_admin for pid={}", pid);
+    }
+
+    private void initDemoMerchant() {
+        long c = merchantMapper.selectCount(
+                new LambdaQueryWrapper<AxMerchant>().eq(AxMerchant::getMerchantAccount, "xuehai"));
+        if (c > 0) return;
+        BCryptPasswordEncoder enc = new BCryptPasswordEncoder();
+        AxMerchant m = new AxMerchant();
+        m.setId("M20260409001");
+        m.setMerchantName("学海书院");
+        m.setMerchantAccount("xuehai");
+        m.setMerchantPassword(enc.encode("123456"));
+        m.setMerchantContact("张三");
+        m.setMerchantPhone("13800001111");
+        m.setMerchantRemark("测试商家");
+        m.setMerchantStatus(1);
+        m.setMustChangePwd(0);
+        m.setMerchantAddTime(TimeUtil.nowMs());
+        m.setMerchantEditTime(TimeUtil.nowMs());
+        merchantMapper.insert(m);
+        log.info("Initialized demo merchant: xuehai / 123456");
     }
 
     private void seedDemoIfEmpty(String pid) {

@@ -12,54 +12,52 @@ module.exports = Behavior({
 	methods: {
 		onLoad: function (options) {
 			if (!pageHelper.getOptions(this, options)) return;
-			this._loadDetail();
 			if (options && options.flag == 'home') {
 				this.setData({ isShowHome: true });
 			}
+			this._loadDetail();
 		},
+
 		_loadDetail: async function () {
-			let id = this.data.id;
+			const id = this.data.id;
 			if (!id) return;
-			let opts = { title: 'bar' };
 			try {
-				let join = await cloudHelper.callCloudData('study/my_detail', { id }, opts);
-				if (!join) {
-					this.setData({ isLoad: null });
-					return;
+				const join = await cloudHelper.callApi('GET', '/api/booking/' + id, null, { hint: false });
+				if (join) {
+					const qrImageData = qrcodeLib.drawImg('study=' + join.BOOK_CODE, {
+						typeNumber: 1,
+						errorCorrectLevel: 'L',
+						size: 100,
+					});
+					this.setData({ isLoad: true, join, qrImageData });
 				}
-				let qrImageData = qrcodeLib.drawImg('study=' + join.BOOK_CODE, {
-					typeNumber: 1,
-					errorCorrectLevel: 'L',
-					size: 100,
-				});
-				this.setData({ isLoad: true, join, qrImageData });
 			} catch (err) {
-				console.error(err);
+				console.warn('[booking/detail]', err);
 			}
 		},
-		onPullDownRefresh: async function () {
-			await this._loadDetail();
+
+		onPullDownRefresh: function () {
+			this._loadDetail();
 			wx.stopPullDownRefresh();
 		},
+
 		bindCancelTap: async function () {
-			let callback = async () => {
+			const that = this;
+			pageHelper.showConfirm('确定要取消该预约吗？', async () => {
 				try {
-					let opts = { title: '取消中' };
-					await cloudHelper.callCloudSumbit('study/my_cancel', { bookId: this.data.id }, opts).then(() => {
-						let join = this.data.join;
-						join.BOOK_STATUS = 10;
-						this.setData({ join });
-						pageHelper.showNoneToast('已取消');
-					});
+					await cloudHelper.callApi('POST', '/api/booking/' + that.data.id + '/cancel', {}, { title: '取消中...' });
+					pageHelper.showNoneToast('已取消');
+					that._loadDetail();
 				} catch (err) {
-					console.log(err);
+					console.warn('[booking/cancel]', err);
 				}
-			};
-			pageHelper.showConfirm('确认取消该座位预约?', callback);
+			});
 		},
+
 		url: function (e) {
 			pageHelper.url(e, this);
 		},
+
 		bindCalendarTap: function () {
 			let join = this.data.join;
 			let title = join.BOOK_ROOM_TITLE + ' ' + join.BOOK_SEAT_LABEL;

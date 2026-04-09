@@ -2,7 +2,7 @@
 	<view wx:if="{{isLoad===null}}" class="margin-top load notexist text-l load-project"></view>
 	<view wx:if="{{isLoad===false}}" class="margin-top load loading text-l load-project"></view>
 
-	<view wx:if="{{isLoad}}" class="main padding-project">
+	<view wx:if="{{isLoad}}" class="main">
 		<view class="join-head card-project shadow-project">
 			<view class="title text-cut">{{meet.MEET_TITLE}}</view>
 			<view class="time" bindtap="url" data-type="back">
@@ -22,7 +22,7 @@
 			</view>
 
 			<view wx:if="{{!canBook}}" class="no-slot-tip">
-				<text class="icon-info margin-right-xxs"></text>当前无可用时段（需 ≥ 10 分钟）
+				<text class="icon-info margin-right-xxs"></text>该时段剩余可预约时间不足，请返回选择其他时段
 			</view>
 
 			<block wx:if="{{canBook}}">
@@ -34,6 +34,8 @@
 					<view class="time-bar">
 						<view class="layer layer-red"></view>
 						<view class="layer layer-green" style="left:{{greenLeftPct}}%;width:{{greenWidthPct}}%"></view>
+						<view wx:for="{{bookedBlocks}}" wx:key="idx" wx:for-item="bk"
+							class="layer layer-booked" style="left:{{bk.leftPct}}%;width:{{bk.widthPct}}%"></view>
 						<view class="layer layer-yellow" style="left:{{yellowLeftPct}}%;width:{{yellowWidthPct}}%"></view>
 					</view>
 
@@ -59,18 +61,37 @@
 				<view class="legend-row">
 					<view class="lg"><view class="lg-box red"></view><text>不可约</text></view>
 					<view class="lg"><view class="lg-box green"></view><text>可约</text></view>
+					<view class="lg"><view class="lg-box booked-stripe"></view><text>已被约</text></view>
 					<view class="lg"><view class="lg-box yellow"></view><text>已选</text></view>
+				</view>
+				<view wx:if="{{expiredTip}}" class="expired-tip-row">
+					<text class="icon-info margin-right-xxs"></text>{{expiredTip}}，仅可选择绿色区域
 				</view>
 			</block>
 		</view>
 
-		<view class="form-box card-project shadow-project margin-top">
-			<view class="form-group">
-				<view class="line-desc">填写预约信息后提交（* 为必填项）</view>
+		<!-- 预约信息确认 -->
+		<view class="confirm-card card-project shadow-project margin-top">
+			<view class="confirm-title">预约信息确认</view>
+			<view class="confirm-row">
+				<text class="confirm-label">自习室</text>
+				<text class="confirm-value">{{meet.ROOM_TITLE}}</text>
 			</view>
-			<cmpt-form-show isConfirm="{{true}}" id="form-show" forms="{{meet.myForms}}" fields="{{meet.MEET_FORM_SET}}" bind:submit="bindSubmitCmpt" />
+			<view class="confirm-row">
+				<text class="confirm-label">座位</text>
+				<text class="confirm-value">{{meet.SEAT_LABEL}}</text>
+			</view>
+			<view class="confirm-row">
+				<text class="confirm-label">日期</text>
+				<text class="confirm-value">{{meet.day}}</text>
+			</view>
+			<view class="confirm-row">
+				<text class="confirm-label">时段</text>
+				<text class="confirm-value">{{start}} ~ {{end}}</text>
+			</view>
+			<view class="confirm-tip">提交后请按时到店，如需取消请在"我的预约"中操作</view>
 		</view>
 
-		<button wx:if="{{canBook}}" bindtap="bindCheckTap" class="btn-base btn-project submit-btn">提交预约</button>
+		<button wx:if="{{canBook}}" bindtap="bindSubmitDirect" class="btn-base btn-project submit-btn">提交预约</button>
 	</view>
 </template>

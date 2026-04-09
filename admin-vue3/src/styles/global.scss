@@ -1,0 +1,125 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans SC', sans-serif;
+  color: #303133;
+  background: #f5f7fa;
+}
+
+// page header
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1d2129;
+  }
+}
+
+// stat cards
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #fff;
+    flex-shrink: 0;
+
+    &.blue { background: linear-gradient(135deg, #409eff, #66b1ff); }
+    &.green { background: linear-gradient(135deg, #67c23a, #85ce61); }
+    &.orange { background: linear-gradient(135deg, #e6a23c, #f0c78a); }
+    &.red { background: linear-gradient(135deg, #f56c6c, #fab6b6); }
+    &.purple { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+  }
+
+  .stat-info {
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1d2129;
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: #909399;
+      margin-top: 4px;
+    }
+  }
+}
+
+// filter bar
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+// table card
+.table-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+// form card
+.form-card {
+  max-width: 680px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+// empty state
+.empty-block {
+  text-align: center;
+  padding: 60px 20px;
+  color: #909399;
+}
+
+// status tags
+.tag-success { --el-tag-bg-color: #f0f9eb; --el-tag-border-color: #e1f3d8; --el-tag-text-color: #67c23a; }
+.tag-warning { --el-tag-bg-color: #fdf6ec; --el-tag-border-color: #faecd8; --el-tag-text-color: #e6a23c; }
+.tag-danger  { --el-tag-bg-color: #fef0f0; --el-tag-border-color: #fde2e2; --el-tag-text-color: #f56c6c; }
+.tag-info    { --el-tag-bg-color: #f4f4f5; --el-tag-border-color: #e9e9eb; --el-tag-text-color: #909399; }

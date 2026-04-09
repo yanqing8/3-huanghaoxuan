@@ -1,2 +1,33 @@
-<import src="../../../../tpls/project/my_study_list_tpl.wxml" />
-<template is="myStudyListTpl" data="{{skin,sortItems,sortMenus,dataList,search,isTotalMenu:true}}" />
+<view class="sl-page">
+	<!-- 状态筛选标签 -->
+	<view class="sl-tabs">
+		<view class="sl-tab {{tabIdx === 0 ? 'active' : ''}}" bindtap="bindTabTap" data-idx="0">全部</view>
+		<view class="sl-tab {{tabIdx === 1 ? 'active' : ''}}" bindtap="bindTabTap" data-idx="1">待到店</view>
+		<view class="sl-tab {{tabIdx === 2 ? 'active' : ''}}" bindtap="bindTabTap" data-idx="2">已完成</view>
+		<view class="sl-tab {{tabIdx === 3 ? 'active' : ''}}" bindtap="bindTabTap" data-idx="3">已取消</view>
+	</view>
+
+	<!-- 预约卡片列表 -->
+	<view class="sl-list">
+		<view class="sl-card" wx:for="{{filteredList}}" wx:key="_id" bindtap="bindItemTap" data-id="{{item._id}}">
+			<view class="sl-card-top">
+				<text class="sl-shop-name">{{item.BOOK_ROOM_TITLE}}</text>
+				<text class="sl-status s{{item.BOOK_STATUS}}">{{item.statusText}}</text>
+			</view>
+			<view class="sl-card-body">
+				<view class="sl-room-name">{{item.BOOK_ROOM_TITLE}} · 座位 {{item.BOOK_SEAT_LABEL}}</view>
+				<view class="sl-time">{{item.BOOK_DAY}}  {{item.BOOK_TIME_START}} - {{item.BOOK_TIME_END}}</view>
+			</view>
+			<view class="sl-card-bottom">
+				<text class="sl-code">预约码：{{item.BOOK_CODE}}</text>
+				<text class="sl-arrow">›</text>
+			</view>
+		</view>
+	</view>
+
+	<!-- 空状态 -->
+	<view class="sl-empty" wx:if="{{filteredList.length === 0}}">
+		<text class="sl-empty-icon">📋</text>
+		<view class="sl-empty-text">{{emptyText}}</view>
+	</view>
+</view>

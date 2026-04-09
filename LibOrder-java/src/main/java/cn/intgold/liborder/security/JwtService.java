@@ -52,4 +52,26 @@ public class JwtService {
             return null;
         }
     }
+
+    public String createWebToken(String subject, String role) {
+        long exp = System.currentTimeMillis() + appProperties.getAdminTokenExpireSeconds() * 1000L;
+        return Jwts.builder()
+                .subject(subject)
+                .claim("typ", "web")
+                .claim("role", role)
+                .expiration(new Date(exp))
+                .signWith(key())
+                .compact();
+    }
+
+    public Claims parseWebToken(String token) {
+        if (token == null || token.isBlank()) return null;
+        try {
+            Claims c = Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload();
+            if (!"web".equals(c.get("typ"))) return null;
+            return c;
+        } catch (JwtException e) {
+            return null;
+        }
+    }
 }

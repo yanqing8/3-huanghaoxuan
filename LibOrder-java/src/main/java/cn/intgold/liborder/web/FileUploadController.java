@@ -40,10 +40,9 @@ public class FileUploadController {
         }
         Files.createDirectories(rel.getParent());
         file.transferTo(rel.toFile());
-        String url = appProperties.getPublicBaseUrl().replaceAll("/$", "") + "/uploads/" + name;
-        if (subdir != null && !subdir.isBlank()) {
-            url = appProperties.getPublicBaseUrl().replaceAll("/$", "") + "/uploads/" + subdir + "/" + name;
-        }
+        String url = subdir != null && !subdir.isBlank()
+                ? "/uploads/" + subdir + "/" + name
+                : "/uploads/" + name;
         return Map.of("fileID", url, "url", url);
     }
 }

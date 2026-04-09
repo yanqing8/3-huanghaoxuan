@@ -9,6 +9,7 @@ Desktop.ini
 # IDE / Editor
 # ========================
 .idea/
+.cursor/
 *.iml
 *.iws
 *.ipr
@@ -47,7 +48,14 @@ yarn-debug.log*
 yarn-error.log*
 
 # ========================
+# Vue3 Admin
+# ========================
+admin-vue3/node_modules/
+admin-vue3/dist/
+
+# ========================
 # Upload / Runtime
 # ========================
+LibOrder-java/uploads/
 logs/
 *.tmp

@@ -284,9 +284,6 @@ public class AdminReadService {
         m.put("USER_NAME", u.getUserName());
         m.put("USER_MOBILE", u.getUserMobile());
         m.put("USER_STATUS", u.getUserStatus());
-        m.put("USER_CITY", u.getUserCity() != null ? u.getUserCity() : "");
-        m.put("USER_TRADE", u.getUserTrade() != null ? u.getUserTrade() : "");
-        m.put("USER_WORK", u.getUserWork() != null ? u.getUserWork() : "");
         m.put("USER_LOGIN_CNT", u.getUserLoginCnt());
         m.put("USER_ADD_TIME", TimeUtil.timestamp2Time(u.getUserAddTime(), "Y-M-D h:m"));
         return m;

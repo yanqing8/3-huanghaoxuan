@@ -25,4 +25,11 @@ public class AxStudyBooking {
     private String bookCode;
     private Long bookAddTime;
     private Long bookEditTime;
+    private Long bookVerifyTime;
+    private String bookVerifyBy;
+    private String bookPayMethod;
+    private java.math.BigDecimal bookPayAmount;
+    private String bookPayRemark;
+    private String bookCancelReason;
+    private String bookShopId;
 }

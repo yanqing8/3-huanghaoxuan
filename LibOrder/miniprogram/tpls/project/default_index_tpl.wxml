@@ -1,38 +1,124 @@
 <template name="defaultIndexTpl">
-	<view class="main">
-		<view class="up">
-			<image mode="aspectFill" src="{{upImg}}" />
+	<!-- 定位栏 -->
+	<view class="loc-bar">
+		<view class="loc-bar-left" bindtap="bindCityTap">
+			<view class="loc-dot"></view>
+			<text class="loc-city-text">{{currentCity || '定位中...'}}</text>
+			<text class="loc-arrow">▾</text>
 		</view>
-		<view class="down">
-			<view class="menu card-project shadow-project">
-				<view bindtap="url" data-url="../../news/index/news_index?id={{item.val}}" class="item" wx:for="{{skin.newsCateArr}}" wx:key="key">
-					<view class="item-inner">
-						<view class="img"><image src="../../skin/images/menu/news_{{item.val}}.png" /></view>
-						<view class="title">{{item.label}}</view>
-					</view>
-				</view>
+	</view>
 
-				<view bindtap="url" data-url="../../meet/index/meet_index?id={{item.val}}" class="item" wx:for="{{skin.meetTypeArr}}" wx:key="key">
-					<view class="item-inner">
-						<view class="img"><image src="../../skin/images/menu/meet_{{item.val}}.png" /></view>
-						<view class="title">{{item.label}}</view>
-					</view>
-				</view>
+	<view class="home-wrap">
+		<!-- 未获取定位提示 -->
+		<view class="loc-denied-bar" wx:if="{{locDenied}}">
+			<text class="loc-denied-text">未获取到位置，距离仅供参考</text>
+			<text class="loc-denied-btn" bindtap="bindRelocate">重新定位</text>
+		</view>
 
-				<view bindtap="url" data-url="../../study/index/study_index" class="item">
-					<view class="item-inner">
-						<view class="img"><image src="../../skin/images/menu/meet_1.png" /></view>
-						<view class="title">自习室</view>
-					</view>
-				</view>
+		<!-- 加载中 -->
+		<view class="home-loading" wx:if="{{isLocating && shopList.length === 0}}">
+			<view class="loading-spinner"></view>
+			<text class="loading-text">正在获取位置…</text>
+		</view>
 
+		<!-- 店铺列表 -->
+		<view class="shop-card" wx:for="{{shopList}}" wx:key="id" bindtap="bindShopTap" data-id="{{item.id}}">
+			<image class="shop-cover" mode="aspectFill" src="{{item.cover}}" />
+			<view class="shop-card-info">
+				<view class="shop-name">{{item.name}}</view>
+				<view class="shop-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+					<text class="shop-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+				</view>
+				<view class="shop-addr">{{item.address}}</view>
+				<view class="shop-meta">
+					<text class="shop-distance">{{item.distance}}</text>
+					<text class="shop-rating" wx:if="{{item.rating}}">★ {{item.rating}}</text>
+					<text class="shop-closed" wx:if="{{!item.open}}">休息中</text>
+				</view>
+			</view>
+		</view>
+
+		<!-- 空状态 -->
+		<view class="home-empty" wx:if="{{shopList.length === 0 && !isLocating}}">
+			<text class="empty-icon">📚</text>
+			<view class="empty-text">附近暂无自习室</view>
+			<view class="empty-hint">试试切换到其他城市看看</view>
+		</view>
+	</view>
+
+	<!-- ===== 位置切换浮层 ===== -->
+	<view class="lp-mask" wx:if="{{showLocPicker}}" catchtap="bindCloseLocPicker">
+		<view class="lp-sheet" catchtap="">
+			<!-- 顶部拖拽条 -->
+			<view class="lp-bar"></view>
+
+			<!-- 标题 -->
+			<view class="lp-head">
+				<text class="lp-head-title">选择城市</text>
+				<view class="lp-head-close" bindtap="bindCloseLocPicker">
+					<text class="lp-close-icon">×</text>
+				</view>
 			</view>
 
-			<!-- List Begin -->
-			<view wx:if="{{!dataList}}" class="margin-top load loading text-l load-project"></view>
-			<import src="../../tpls/public/base_list_tpl.wxml" />
-			<template is="baseListTpl" data="{{dataList,listMode}}" />
-			<!-- List END -->
+			<!-- 搜索框 -->
+			<view class="lp-search">
+				<view class="lp-search-box">
+					<text class="lp-search-icon">⌕</text>
+					<input class="lp-search-input" placeholder="搜索城市或地址" bindinput="bindLocSearchInput" value="{{locSearchKeyword}}" confirm-type="search" />
+					<view class="lp-search-clear" wx:if="{{locSearchKeyword.length > 0}}" bindtap="bindLocSearchClear">
+						<text class="lp-clear-icon">×</text>
+					</view>
+				</view>
+			</view>
+
+			<scroll-view class="lp-body" scroll-y enhanced show-scrollbar="{{false}}">
+				<!-- ▸ 搜索结果模式 -->
+				<block wx:if="{{locSearchKeyword.length >= 2}}">
+					<view class="lp-searching" wx:if="{{isSearching}}">
+						<view class="loading-spinner small"></view>
+						<text class="lp-searching-text">搜索中…</text>
+					</view>
+					<view class="lp-no-result" wx:elif="{{locSearchResults.length === 0}}">
+						<text>未找到「{{locSearchKeyword}}」相关地点</text>
+					</view>
+					<view wx:else class="lp-results">
+						<view class="lp-result-item" wx:for="{{locSearchResults}}" wx:key="id" bindtap="bindLocSelect" data-idx="{{index}}">
+							<view class="lp-ri-left">
+								<text class="lp-ri-icon">📍</text>
+							</view>
+							<view class="lp-ri-right">
+								<text class="lp-ri-title">{{item.title}}</text>
+								<text class="lp-ri-addr">{{item.address}}</text>
+							</view>
+						</view>
+					</view>
+				</block>
+
+				<!-- ▸ 默认模式：当前定位 + 热门城市 -->
+				<block wx:else>
+					<!-- 当前定位 -->
+					<view class="lp-section">
+						<text class="lp-section-label">当前定位</text>
+						<view class="lp-cur-loc" bindtap="bindRelocate">
+							<view class="lp-cur-loc-left">
+								<text class="lp-cur-loc-icon">📍</text>
+								<text class="lp-cur-loc-city">{{currentCity || '未知'}}</text>
+							</view>
+							<text class="lp-cur-loc-btn">重新定位</text>
+						</view>
+					</view>
+
+					<!-- 热门城市 -->
+					<view class="lp-section">
+						<text class="lp-section-label">热门城市</text>
+						<view class="lp-hot-grid">
+							<view class="lp-hot-item {{currentCity == item.name + '市' ? 'active' : ''}}" wx:for="{{hotCities}}" wx:key="name" bindtap="bindHotCityTap" data-idx="{{index}}">
+								<text>{{item.name}}</text>
+							</view>
+						</view>
+					</view>
+				</block>
+			</scroll-view>
 		</view>
 	</view>
 
@@ -40,5 +126,4 @@
 		<import src="../../tpls/public/menu_tpl.wxml" />
 		<template is="menuTpl" data="{{skin,curMenu:'home_index',returnHome}}" />
 	</block>
-
 </template>

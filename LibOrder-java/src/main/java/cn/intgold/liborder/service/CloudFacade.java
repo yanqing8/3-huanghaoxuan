@@ -24,6 +24,7 @@ public class CloudFacade {
     private final MeetBizService meetBizService;
     private final StudyBizService studyBizService;
     private final StudyAdminService studyAdminService;
+    private final ShopBizService shopBizService;
     private final AdminAuthService adminAuthService;
     private final AdminReadService adminReadService;
     private final AdminWriteService adminWriteService;
@@ -120,6 +121,8 @@ public class CloudFacade {
             }
             case "my/my_join_someday" -> meetBizService.getMyJoinSomeday(openId, mustStr(p, "day"));
             case "my/my_join_checkin" -> meetBizService.userSelfCheckin(openId, mustStr(p, "timeMark"));
+            case "shop/list" -> shopBizService.getShopList(p);
+            case "shop/view" -> shopBizService.viewShop(mustStr(p, "id"));
             case "study/room_list" -> {
                 Map<String, Object> res = studyBizService.getRoomListUser(p);
                 @SuppressWarnings("unchecked")

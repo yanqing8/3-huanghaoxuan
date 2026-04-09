@@ -1,7 +1,6 @@
 <template name="myIndexTpl">
 	<view class="main {{skin.IS_SUB?'sub-margin-bottom':''}}">
 
-		<!--top area begin-->
 		<view class="upside upside-shadow">
 			<image wx:if="{{upImg}}" mode="aspectFill" lazy-load class="upImg loading" src="{{upImg}}" />
 			<view class="user-bar">
@@ -9,128 +8,71 @@
 					<image mode="aspectFit" src="../../skin/images/tabbar/my_cur.png" />
 				</view>
 				<view class="detail" bindtap="url" data-url="../edit/my_edit">
-					<view class="name text-cut">{{user?user.USER_NAME:'欢迎回来~~~'}}</view>
+					<view wx:if="{{user.USER_NAME && user.USER_MOBILE}}" class="name text-cut">{{user.USER_NAME}}</view>
+					<view wx:else class="name text-cut" style="color:#4a7cf7;">点击完善个人信息</view>
 					<view class="desc">
-						<view class="text-cut">{{user?'修改个人资料':'马上注册，使用更多功能'}}</view>
+						<view wx:if="{{user.USER_MOBILE}}" class="text-cut">{{user.USER_MOBILE}}</view>
+						<view wx:else class="text-cut" style="color:#e65858;">手机号未填写</view>
 					</view>
-				</view> 
+				</view>
 			</view>
 		</view>
-		<!--top area end-->
 
-		<!--down area begin-->
 		<view class="down padding-project">
+			<!-- 今日预约 -->
 			<view class="comm-list menu today-card card-project shadow-project">
 				<view class="today">
-					<view class="title">我的今日{{skin.MEET_NAME}}</view>
+					<view class="title">今日自习预约</view>
 					<view class="list">
-						<view class="item" wx:if="{{myTodayList===null}}">
-							<view class="load loading text-s text-project" style="line-height:1!important"></view>
-						</view>
-						<view wx:elif="{{myTodayList.length==0}}" class="item">
-							<view class="text-normal text-grey" style="line-height:1!important">您今天没有{{skin.MEET_NAME}}哦~ </view>
-						</view>
-						<view class="item" bindtap="url" data-url="../join_detail/my_join_detail?id={{item._id}}" wx:for="{{myTodayList}}" wx:key="key">
-							<view class="time">
-								<text>{{item.JOIN_MEET_TIME_START}}~{{item.JOIN_MEET_TIME_END}}</text>
-
-								<text wx:if="{{item.JOIN_STATUS==1}}" class="text-green status">预约成功{{item.JOIN_IS_CHECKIN==1?'，已签到':''}}</text>
-
-								<text wx:elif="{{item.JOIN_STATUS==10}}" class="text-grey status">已取消</text>
-
-								<text wx:elif="{{item.JOIN_STATUS==99}}" class="text-orange status">系统取消</text>
-
-							</view>
-							<view class="project text-cut">{{item.JOIN_MEET_TITLE}}</view>
-						</view>
-					</view>
-				</view>
-
-			</view>
-
-			<view class="comm-list menu today-card card-project shadow-project margin-top">
-				<view class="today">
-					<view class="title">我的今日自习座位</view>
-					<view class="list">
-						<view class="item" wx:if="{{myStudyTodayList===null}}">
-							<view class="load loading text-s text-project" style="line-height:1!important"></view>
-						</view>
-						<view wx:elif="{{myStudyTodayList.length==0}}" class="item">
-							<view class="text-normal text-grey" style="line-height:1!important">今天没有自习座位预约</view>
-						</view>
-						<view class="item" bindtap="url" data-url="../study_detail/my_study_detail?id={{item._id}}" wx:for="{{myStudyTodayList}}" wx:key="key">
+						<view class="item" wx:for="{{myStudyTodayList}}" wx:key="_id" bindtap="url" data-url="../study_detail/my_study_detail?id={{item._id}}">
 							<view class="time">
 								<text>{{item.BOOK_TIME_START}}~{{item.BOOK_TIME_END}}</text>
-								<text wx:if="{{item.BOOK_STATUS==1}}" class="text-green status">预约成功</text>
-								<text wx:elif="{{item.BOOK_STATUS==10}}" class="text-grey status">已取消</text>
-								<text wx:elif="{{item.BOOK_STATUS==99}}" class="text-orange status">系统取消</text>
+								<text class="text-green status">待到店</text>
 							</view>
-							<view class="project text-cut">{{item.BOOK_ROOM_TITLE}} · {{item.BOOK_SEAT_LABEL}}</view>
+							<view class="project text-cut">{{item.shopName}} · {{item.BOOK_ROOM_TITLE}} · {{item.BOOK_SEAT_LABEL}}</view>
+						</view>
+						<view wx:if="{{myStudyTodayList.length===0}}" class="item">
+							<view class="text-normal text-grey">今天没有自习预约</view>
 						</view>
 					</view>
 				</view>
 			</view>
 
-			<!--base begin -->
+			<!-- 功能菜单 -->
 			<view class="comm-list menu card-project shadow-project">
 				<view class="item arrow" bindtap="url" data-url="../study_list/my_study_list">
 					<view class="content">
 						<text class="icon-friend my-icon-project text-cyan"></text>
-						<text class="text-black">我的自习座位预约</text>
-					</view>
-				</view>
-				<view class="item arrow" bindtap="url" data-url="../join/my_join">
-					<view class="content">
-						<text class="icon-activityfill my-icon-project text-project"></text>
-						<text class="text-black">我的所有{{skin.MEET_NAME}}</text>
+						<text class="text-black">我的预约</text>
 					</view>
 				</view>
 				<view class="item arrow" bindtap="url" data-url="../edit/my_edit">
 					<view class="content">
 						<text class="icon-edit my-icon-project text-green"></text>
-						<text class="text-black">修改我的个人资料</text>
+						<text class="text-black">个人资料</text>
 					</view>
 				</view>
 			</view>
-			<!--base end -->
 
-			<!--sys begin -->
-			<view class="comm-list menu card-project shadow-project">
-
+			<view class="comm-list menu card-project shadow-project margin-top">
 				<view class="item arrow" bindtap="url" data-url="../../about/index/about_index">
 					<view class="content">
 						<text class="icon-friend my-icon-project text-purple"></text>
 						<text class="text-black">关于我们</text>
 					</view>
-				</view> 
-				
+				</view>
 				<view class="item arrow" bindtap="url" data-url="../../about/contact/about_contact">
 					<view class="content">
-						<text class="icon-phone my-icon-project  text-cyan"></text>
+						<text class="icon-phone my-icon-project text-cyan"></text>
 						<text class="text-black">联系我们</text>
 					</view>
 				</view>
-
-				<view class="item arrow" bindtap="bindSetTap">
-					<view class="content">
-						<text class="icon-settings my-icon-project text-grey"></text>
-						<text wx:if="{{skin.IS_SUB}}" class="text-red text-bold ">系统后台管理<text class="text-grey text-normal">（可试用）</text></text>
-						<text wx:else class="text-black">设置</text>
-					</view>
-				</view>
-
 			</view>
-			<!--sys end -->
-
 		</view>
-		<!--down area end-->
-
-	</view> 
-
+	</view>
 
 	<block wx:if="{{skin.IS_SUB}}">
 		<import src="../../tpls/public/menu_tpl.wxml" />
-		<template is="menuTpl" data="{{skin, curMenu:'my_index', returnHome}}" />
+		<template is="menuTpl" data="{{skin,curMenu:'my_index',returnHome}}" />
 	</block>
-
 </template>

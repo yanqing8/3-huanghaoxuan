@@ -34,17 +34,16 @@ public class UserEnsureService {
             n.setPid(pid);
             n.setUserId(id);
             n.setUserMiniOpenid(openId);
+            n.setUserName("用户" + id.substring(id.length() - 6));
             n.setUserStatus(1);
             n.setUserLoginCnt(1);
             n.setUserLoginTime(now);
             n.setUserAddTime(now);
-            n.setUserEditTime(now);
             userMapper.insert(n);
         } else {
             int cnt = u.getUserLoginCnt() == null ? 0 : u.getUserLoginCnt();
             u.setUserLoginCnt(cnt + 1);
             u.setUserLoginTime(now);
-            u.setUserEditTime(now);
             userMapper.updateById(u);
         }
     }

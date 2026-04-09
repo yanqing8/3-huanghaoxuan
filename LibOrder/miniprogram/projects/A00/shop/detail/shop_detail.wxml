@@ -1,0 +1,59 @@
+<view class="page-shop" wx:if="{{shop}}">
+	<!-- 暂停营业顶栏警告 -->
+	<view class="shop-closed-banner" wx:if="{{!shop.open}}">
+		<text class="closed-banner-icon">⚠</text>
+		<text>该店铺暂停营业，暂不可预约</text>
+	</view>
+
+	<!-- 封面图 -->
+	<image class="shop-hero" mode="aspectFill" src="{{shop.cover}}" />
+
+	<!-- 店铺信息面板 -->
+	<view class="shop-panel">
+		<view class="shop-title">{{shop.name}}</view>
+		<view class="shop-rating-row" wx:if="{{shop.rating}}">
+			<text class="shop-star">★ {{shop.rating}}</text>
+			<view class="shop-tags-inline" wx:if="{{shop.tags && shop.tags.length > 0}}">
+				<text class="shop-tag-sm" wx:for="{{shop.tags}}" wx:key="*this">{{item}}</text>
+			</view>
+		</view>
+		<view class="shop-desc">{{shop.desc}}</view>
+
+		<view class="shop-info-list">
+			<view class="shop-info-row">
+				<text class="info-icon">📍</text>
+				<text class="info-text">{{shop.address}}</text>
+			</view>
+			<view class="shop-info-row" bindtap="bindCallPhone">
+				<text class="info-icon">📞</text>
+				<text class="info-text info-link">{{shop.phone}}</text>
+				<text class="info-action">拨打</text>
+			</view>
+		</view>
+
+		<view class="shop-status">
+			<view class="status-badge open" wx:if="{{shop.open}}">营业中</view>
+			<view class="status-badge closed" wx:else>暂停营业</view>
+		</view>
+	</view>
+
+	<!-- 自习室列表 -->
+	<view class="section-header">
+		<text class="section-title">自习室</text>
+		<text class="section-count">共 {{shop.rooms.length}} 间</text>
+	</view>
+
+	<view class="room-card" wx:for="{{shop.rooms}}" wx:key="id" bindtap="bindRoomTap" data-id="{{item.id}}">
+		<view class="room-left">
+			<view class="room-name">{{item.title}}</view>
+			<view class="room-hint">{{item.hint}}</view>
+		</view>
+		<view class="room-right">
+			<text class="room-arrow">›</text>
+		</view>
+	</view>
+
+	<view class="shop-empty-rooms" wx:if="{{!shop.rooms || shop.rooms.length === 0}}">
+		<text>暂无自习室</text>
+	</view>
+</view>

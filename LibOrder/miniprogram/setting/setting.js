@@ -1,9 +1,13 @@
- module.exports = {
+ const _cfg = {
  	//### 后端 API（Spring Boot）。开发者工具须关闭域名校验：project.private.config.json 里 urlCheck:false，或 详情→本地设置→不校验合法域名
- 	API_BASE_URL: 'http://127.0.0.1:8080',
+ 	API_BASE_URL: 'http://192.168.1.3:8080',
 	// 仅在后端未配置微信 app-id/secret 时用 true（任意 openId 换 JWT）。已配微信时请 false，否则会先打 dev-login 再自动回退 wx-login
 	USE_DEV_LOGIN: false,
  	DEV_OPEN_ID: 'dev-openid-1',
+
+	//### 腾讯地图 LBS
+	MAP_KEY: 'QBHBZ-J2BCV-MBRPY-5M4JB-RG2NQ-NCB7Z',
+	MAP_SK: 'nG8qIXp59j404eNHmjxWt1tU7Dyy1hYa',
 
  	//### 原云环境（已弃用，可留空）
  	CLOUD_ID: '',
@@ -45,4 +49,12 @@
  	// #### 后台相关
  	ADMIN_TOKEN_EXPIRE: 3600 * 2, //管理员过期时间2小时有效 秒  
 
- }
+ };
+
+_cfg.fixUrl = function (url) {
+	if (!url) return '';
+	if (url.startsWith('http://') || url.startsWith('https://')) return url;
+	return _cfg.API_BASE_URL.replace(/\/$/, '') + url;
+};
+
+module.exports = _cfg;

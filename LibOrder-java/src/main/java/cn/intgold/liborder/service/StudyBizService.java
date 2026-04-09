@@ -30,6 +30,16 @@ public class StudyBizService {
     private final AxStudySeatMapper seatMapper;
     private final AxStudyDayMapper dayMapper;
     private final AxStudyBookingMapper bookingMapper;
+    private final AxUserMapper userMapper;
+
+    public void requireUserPhone(String openId) {
+        AxUser u = userMapper.selectOne(new LambdaQueryWrapper<AxUser>()
+                .eq(AxUser::getPid, pid())
+                .eq(AxUser::getUserMiniOpenid, openId));
+        if (u == null || u.getUserMobile() == null || u.getUserMobile().isBlank()) {
+            throw new BizException("请先完善个人信息（手机号必填）", ErrorCodes.DATA);
+        }
+    }
 
     private String pid() {
         return RequestContext.pid();
@@ -113,36 +123,29 @@ public class StudyBizService {
         return false;
     }
 
-    private Map<String, Object> getDaySchedule(String roomId, String day) {
-        AxStudyDay d = dayMapper.selectOne(new LambdaQueryWrapper<AxStudyDay>()
-                .eq(AxStudyDay::getPid, pid())
-                .eq(AxStudyDay::getStudyDayRoomId, roomId)
-                .eq(AxStudyDay::getStudyDayStr, day));
-        if (d == null) {
-            return null;
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> getTimeSlotsFromRoom(String roomId) {
+        AxStudyRoom room = roomMapper.selectById(roomId);
+        if (room == null) return List.of();
+        Map<String, Object> style = JsonUtil.parseMap(room.getRoomStyle());
+        if (style == null) return List.of();
+        Object tsObj = style.get("timeSlots");
+        if (!(tsObj instanceof List)) return List.of();
+        List<Map<String, Object>> slots = new ArrayList<>();
+        for (Object o : (List<?>) tsObj) {
+            if (o instanceof Map) {
+                Map<String, Object> slot = new LinkedHashMap<>((Map<String, Object>) o);
+                slot.putIfAbsent("status", 1);
+                slots.add(slot);
+            }
         }
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("day", d.getStudyDayStr());
-        out.put("dayDesc", d.getStudyDayDesc());
-        out.put("times", JsonUtil.parseListMap(d.getStudyTimesJson()));
-        return out;
+        return slots;
     }
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> findEnabledSlotContains(String roomId, String day, String start, String end) {
-        Map<String, Object> dayNode = getDaySchedule(roomId, day);
-        if (dayNode == null) {
-            return null;
-        }
-        List<Map<String, Object>> times = (List<Map<String, Object>>) dayNode.get("times");
-        if (times == null) {
-            return null;
-        }
-        for (Map<String, Object> t : times) {
-            int st = ((Number) t.getOrDefault("status", 0)).intValue();
-            if (st != 1) {
-                continue;
-            }
+        List<Map<String, Object>> slots = getTimeSlotsFromRoom(roomId);
+        for (Map<String, Object> t : slots) {
             String ts = String.valueOf(t.get("start"));
             String te = String.valueOf(t.get("end"));
             if (start.compareTo(ts) >= 0 && end.compareTo(te) <= 0 && start.compareTo(end) < 0) {
@@ -297,9 +300,9 @@ public class StudyBizService {
             throw new BizException("所选时间不在可预约时段内");
         }
         String now = TimeUtil.timeYmdHms();
-        String begin = day + " " + start + ":00";
-        if (now.compareTo(begin) > 0) {
-            throw new BizException("该时段已开始，无法预约");
+        String endFull = day + " " + end + ":00";
+        if (now.compareTo(endFull) > 0) {
+            throw new BizException("该时段已结束，无法预约");
         }
 
         AxStudySeat seat = seatMapper.selectOne(new LambdaQueryWrapper<AxStudySeat>()
@@ -476,46 +479,50 @@ public class StudyBizService {
         if (room == null) {
             return null;
         }
-        String today = TimeUtil.timeYmd();
-        String now = TimeUtil.timeYmdHms();
-        List<Map<String, Object>> daysSet = getDaysSet(roomPk, today, null);
-        List<Map<String, Object>> outDays = new ArrayList<>();
-        for (Map<String, Object> dayNode : daysSet) {
-            String day = (String) dayNode.get("day");
-            if (day.compareTo(today) < 0) continue;
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> times = (List<Map<String, Object>>) dayNode.get("times");
-            List<Map<String, Object>> outTimes = new ArrayList<>();
-            for (Map<String, Object> timeNode : times) {
-                int st = ((Number) timeNode.getOrDefault("status", 0)).intValue();
-                if (st != 1) continue;
-                String start = String.valueOf(timeNode.get("start"));
-                String startFull = day + " " + start + ":00";
-                if (now.compareTo(startFull) > 0) {
-                    timeNode.put("error", "预约结束");
-                }
-                outTimes.add(timeNode);
-            }
-            dayNode.put("times", outTimes);
-            outDays.add(dayNode);
-        }
+        List<Map<String, Object>> timeSlots = getTimeSlotsFromRoom(roomPk);
         Map<String, Object> ret = new LinkedHashMap<>();
-        ret.put("STUDY_DAYS_SET", outDays);
         ret.put("ROOM_TITLE", room.getRoomTitle());
         ret.put("ROOM_CONTENT", JsonUtil.parseList(room.getRoomContent()));
         ret.put("ROOM_DESC", room.getRoomDesc());
+        ret.put("TIME_SLOTS", timeSlots);
+        ret.put("ROOM_STATUS", room.getRoomStatus());
         return ret;
+    }
+
+    private static int hhmm2min(String hhmm) {
+        String[] p = hhmm.split(":");
+        return Integer.parseInt(p[0]) * 60 + Integer.parseInt(p[1]);
+    }
+
+    private int freeMinutesForSeat(List<AxStudyBooking> dayBookings, String seatId,
+                                   String slotStart, String slotEnd) {
+        int ss = hhmm2min(slotStart), se = hhmm2min(slotEnd);
+        List<int[]> ranges = new ArrayList<>();
+        for (AxStudyBooking b : dayBookings) {
+            if (!seatId.equals(b.getBookSeatId())) continue;
+            int bs = Math.max(hhmm2min(b.getBookTimeStart()), ss);
+            int be = Math.min(hhmm2min(b.getBookTimeEnd()), se);
+            if (bs < be) ranges.add(new int[]{bs, be});
+        }
+        ranges.sort(Comparator.comparingInt(a -> a[0]));
+        int bookedMin = 0;
+        int maxEnd = ss;
+        for (int[] r : ranges) {
+            int s = Math.max(r[0], maxEnd);
+            if (s < r[1]) {
+                bookedMin += r[1] - s;
+                maxEnd = Math.max(maxEnd, r[1]);
+            }
+        }
+        return (se - ss) - bookedMin;
     }
 
     public Map<String, Object> viewRoomDaySeats(String roomPk, String day) {
         List<AxStudySeat> seats = listSeatsEnabled(roomPk);
-        List<Map<String, Object>> daysSet = getDaysSet(roomPk, day, day);
-        if (daysSet.isEmpty()) {
+        List<Map<String, Object>> timeSlots = getTimeSlotsFromRoom(roomPk);
+        if (timeSlots.isEmpty()) {
             return Map.of("times", List.of());
         }
-        Map<String, Object> dayNode = daysSet.get(0);
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> times = (List<Map<String, Object>>) dayNode.get("times");
         List<AxStudyBooking> dayBookings = bookingMapper.selectList(new LambdaQueryWrapper<AxStudyBooking>()
                 .eq(AxStudyBooking::getPid, pid())
                 .eq(AxStudyBooking::getBookRoomId, roomPk)
@@ -523,33 +530,44 @@ public class StudyBizService {
                 .eq(AxStudyBooking::getBookStatus, BOOK_OK));
         String now = TimeUtil.timeYmdHms();
         List<Map<String, Object>> outTimes = new ArrayList<>();
-        for (Map<String, Object> timeNode : times) {
-            int st = ((Number) timeNode.getOrDefault("status", 0)).intValue();
-            if (st != 1) continue;
+        for (Map<String, Object> ts : timeSlots) {
+            Map<String, Object> timeNode = new LinkedHashMap<>(ts);
             String start = String.valueOf(timeNode.get("start"));
             String end = String.valueOf(timeNode.get("end"));
-            String startFull = day + " " + start + ":00";
-            if (now.compareTo(startFull) > 0) {
+            String endFull = day + " " + end + ":00";
+            boolean expired = now.compareTo(endFull) > 0;
+            if (expired) {
                 timeNode.put("error", "预约结束");
-            }
-            Set<String> booked = new LinkedHashSet<>();
-            for (AxStudyBooking b : dayBookings) {
-                if (isTimeOverlap(start, end, b.getBookTimeStart(), b.getBookTimeEnd())) {
-                    booked.add(b.getBookSeatId());
-                }
             }
             List<Map<String, Object>> seatOpts = new ArrayList<>();
             for (AxStudySeat s : seats) {
                 Map<String, Object> sn = new LinkedHashMap<>();
                 sn.put("_id", s.getId());
                 sn.put("SEAT_LABEL", s.getSeatLabel());
-                sn.put("free", !booked.contains(s.getId()));
+                if (expired) {
+                    sn.put("free", false);
+                    sn.put("status", "expired");
+                } else {
+                    int freeMin = freeMinutesForSeat(dayBookings, s.getId(), start, end);
+                    if (freeMin < 10) {
+                        sn.put("free", false);
+                        sn.put("status", "booked");
+                    } else {
+                        int totalMin = hhmm2min(end) - hhmm2min(start);
+                        boolean partial = freeMin < totalMin;
+                        sn.put("free", true);
+                        sn.put("status", partial ? "partial" : "free");
+                        if (partial) {
+                            sn.put("freeMin", freeMin);
+                        }
+                    }
+                }
                 seatOpts.add(sn);
             }
             timeNode.put("seats", seatOpts);
             outTimes.add(timeNode);
         }
-        return Map.of("day", day, "dayDesc", String.valueOf(dayNode.get("dayDesc")), "times", outTimes);
+        return Map.of("day", day, "times", outTimes);
     }
 
     private void checkSlotTimeNotStarted(Map<String, Object> room, String timeMark) {
@@ -623,6 +641,19 @@ public class StudyBizService {
         m.put("slotEnd", String.valueOf(slot.get("end")));
         m.put("dayDesc", TimeUtil.fmtDateChn(day) + " " + start + "～" + end + " · 座位 " + seat.getSeatLabel());
         m.put("myForms", List.of());
+
+        List<AxStudyBooking> seatBookings = bookingMapper.selectList(new LambdaQueryWrapper<AxStudyBooking>()
+                .eq(AxStudyBooking::getPid, pid())
+                .eq(AxStudyBooking::getBookRoomId, roomId)
+                .eq(AxStudyBooking::getBookSeatId, seatId)
+                .eq(AxStudyBooking::getBookDay, day)
+                .eq(AxStudyBooking::getBookStatus, BOOK_OK));
+        List<Map<String, String>> bookedRanges = new ArrayList<>();
+        for (AxStudyBooking bk : seatBookings) {
+            bookedRanges.add(Map.of("start", bk.getBookTimeStart(), "end", bk.getBookTimeEnd()));
+        }
+        m.put("bookedRanges", bookedRanges);
+
         return m;
     }
 

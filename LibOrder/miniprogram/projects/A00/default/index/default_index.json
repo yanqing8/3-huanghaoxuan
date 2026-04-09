@@ -1,7 +1,5 @@
 {
-	"usingComponents": { 
-	},  
-	"enablePullDownRefresh": true, 
-	"navigationStyle": "custom",
-	"navigationBarTitleText": "首页"
+	"usingComponents": {},
+	"enablePullDownRefresh": true,
+	"navigationBarTitleText": "附近自习室"
 }

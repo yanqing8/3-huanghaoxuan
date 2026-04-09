@@ -15,7 +15,4 @@ Page({
 		
 	},
 
-	bindSetTap: function (e) {
-		this.setTap(e, skin);
-	}
 })

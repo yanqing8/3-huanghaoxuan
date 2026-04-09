@@ -631,7 +631,7 @@ public class AdminWriteService {
     }
 
     private String publicFileUrl(String relativeUnderUploads) {
-        return appProperties.getPublicBaseUrl().replaceAll("/$", "") + "/uploads/" + relativeUnderUploads;
+        return "/uploads/" + relativeUnderUploads;
     }
 
     public Map<String, Object> joinDataGet(Map<String, Object> p) {

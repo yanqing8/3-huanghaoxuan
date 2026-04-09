@@ -10,6 +10,7 @@ public class AxStudyRoom {
     @TableId
     private String id;
     private String pid;
+    private String shopId;
     private String roomAdminId;
     private String roomTitle;
     private String roomDesc;

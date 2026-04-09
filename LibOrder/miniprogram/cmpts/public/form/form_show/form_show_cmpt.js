@@ -245,9 +245,9 @@ Component({
 			this._setForm(idx, val);
 		},
 
-		bindCheckBoxCmpt: function (e) {
+		bindCheckBoxChange: function (e) {
 			let idx = pageHelper.dataset(e, 'idx');
-			let val = e.detail;
+			let val = e.detail.value;
 			this._setForm(idx, val);
 		},
 

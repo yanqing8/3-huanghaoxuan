@@ -1,0 +1,209 @@
+@import "../../../../style/project/base/appt.wxss";
+@import "../../skin/skin.wxss";
+
+page { background: #f5f6fa; }
+
+.page-shop { padding-bottom: 60rpx; }
+
+/* ── 暂停营业横幅 ── */
+.shop-closed-banner {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff0f0;
+	color: #e74c3c;
+	font-size: 26rpx;
+	font-weight: 500;
+	padding: 16rpx 0;
+}
+
+.closed-banner-icon {
+	margin-right: 8rpx;
+	font-size: 28rpx;
+}
+
+/* ── 封面图 ── */
+.shop-hero {
+	width: 100%;
+	height: 360rpx;
+	background: #e8e8e8;
+	display: block;
+}
+
+/* ── 店铺信息面板 ── */
+.shop-panel {
+	margin: -40rpx 24rpx 0;
+	padding: 28rpx;
+	background: #fff;
+	border-radius: 20rpx;
+	position: relative;
+	box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.shop-title {
+	font-size: 36rpx;
+	font-weight: 700;
+	color: #222;
+}
+
+.shop-rating-row {
+	display: flex;
+	align-items: center;
+	margin-top: 12rpx;
+	gap: 12rpx;
+}
+
+.shop-star {
+	font-size: 26rpx;
+	color: #f5a623;
+	font-weight: 600;
+}
+
+.shop-tags-inline {
+	display: flex;
+	gap: 8rpx;
+	flex-wrap: wrap;
+}
+
+.shop-tag-sm {
+	font-size: 20rpx;
+	color: #4284FF;
+	background: rgba(66, 132, 255, 0.08);
+	border-radius: 6rpx;
+	padding: 2rpx 10rpx;
+	line-height: 1.7;
+}
+
+.shop-desc {
+	margin-top: 14rpx;
+	font-size: 26rpx;
+	color: #666;
+	line-height: 1.6;
+}
+
+/* ── 信息行 ── */
+.shop-info-list {
+	margin-top: 20rpx;
+	border-top: 1rpx solid #f2f2f2;
+	padding-top: 16rpx;
+}
+
+.shop-info-row {
+	display: flex;
+	align-items: center;
+	padding: 12rpx 0;
+}
+
+.info-icon {
+	font-size: 28rpx;
+	margin-right: 12rpx;
+	flex-shrink: 0;
+}
+
+.info-text {
+	flex: 1;
+	font-size: 26rpx;
+	color: #555;
+}
+
+.info-link {
+	color: #4284FF;
+}
+
+.info-action {
+	font-size: 24rpx;
+	color: #4284FF;
+	background: rgba(66, 132, 255, 0.08);
+	border-radius: 8rpx;
+	padding: 6rpx 16rpx;
+	margin-left: 12rpx;
+	white-space: nowrap;
+}
+
+/* ── 营业状态 ── */
+.shop-status {
+	margin-top: 16rpx;
+}
+
+.status-badge {
+	display: inline-block;
+	font-size: 24rpx;
+	padding: 6rpx 16rpx;
+	border-radius: 8rpx;
+	font-weight: 500;
+}
+
+.status-badge.open {
+	color: #27ae60;
+	background: #e8f8ef;
+}
+
+.status-badge.closed {
+	color: #e74c3c;
+	background: #fdecea;
+}
+
+/* ── 自习室区域 ── */
+.section-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	padding: 32rpx 28rpx 16rpx;
+}
+
+.section-title {
+	font-size: 32rpx;
+	font-weight: 700;
+	color: #222;
+}
+
+.section-count {
+	font-size: 24rpx;
+	color: #999;
+}
+
+.room-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 24rpx 16rpx;
+	padding: 28rpx;
+	background: #fff;
+	border-radius: 16rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.room-left {
+	flex: 1;
+	min-width: 0;
+}
+
+.room-name {
+	font-size: 30rpx;
+	font-weight: 600;
+	color: #333;
+}
+
+.room-hint {
+	font-size: 24rpx;
+	color: #999;
+	margin-top: 8rpx;
+}
+
+.room-right {
+	flex-shrink: 0;
+	margin-left: 16rpx;
+}
+
+.room-arrow {
+	font-size: 40rpx;
+	color: #ccc;
+	line-height: 1;
+}
+
+.shop-empty-rooms {
+	text-align: center;
+	padding: 60rpx 0;
+	color: #bbb;
+	font-size: 28rpx;
+}

@@ -22,4 +22,6 @@ public class AxSetup {
     private Long setupEditTime;
     private String setupAddIp;
     private String setupEditIp;
+    /** JSON 格式的系统配置（预约规则、支付方式等） */
+    private String setupConfig;
 }

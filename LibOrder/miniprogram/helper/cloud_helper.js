@@ -194,11 +194,11 @@
  						}
  						reject(result);
  						return;
- 					} else if (result.code == CODE.ADMIN_ERROR) {
- 						wx.reLaunch({
- 							url: '/pages/admin/index/login/admin_login',
- 						});
- 						return;
+					} else if (result.code == CODE.ADMIN_ERROR) {
+						wx.reLaunch({
+							url: '/projects/A00/default/index/default_index',
+						});
+						return;
  					} else if (result.code != CODE.SUCC) {
  						if (hint) {
  							wx.showModal({
@@ -423,6 +423,64 @@
 
  }
 
+ /**
+  * RESTful API 调用（替代 callCloudData/callCloudSumbit）
+  * @param {string} method  'GET' | 'POST'
+  * @param {string} path    如 '/api/shop/list'
+  * @param {object} data    GET 时拼 querystring，POST 时作 body
+  * @param {object} options { title:'加载中', hint:true }
+  */
+ async function callApi(method, path, data, options) {
+ 	if (!options) options = {};
+ 	const base = (setting.API_BASE_URL || '').replace(/\/$/, '');
+ 	if (!base) throw { code: 500, msg: 'API_BASE_URL 未配置' };
+
+ 	await authHelper.ensureSilentLogin();
+ 	const cached = cacheHelper.get(constants.CACHE_TOKEN);
+ 	const token = cached ? cached.id : '';
+
+ 	if (options.title) wx.showLoading({ title: options.title, mask: true });
+
+ 	let url = base + path;
+ 	if (method === 'GET' && data && Object.keys(data).length > 0) {
+ 		const qs = Object.entries(data)
+ 			.filter(([, v]) => v !== null && v !== undefined && v !== '')
+ 			.map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v))
+ 			.join('&');
+ 		if (qs) url += '?' + qs;
+ 	}
+
+ 	return new Promise((resolve, reject) => {
+ 		wx.request({
+ 			url,
+ 			method,
+ 			timeout: 30000,
+ 			header: {
+ 				'Content-Type': 'application/json',
+ 				'Authorization': 'Bearer ' + token
+ 			},
+ 			data: method === 'GET' ? undefined : (data || {}),
+ 			success(res) {
+ 				if (options.title) wx.hideLoading();
+ 				const d = res.data;
+ 				if (d && d.code === CODE.SUCC) {
+ 					resolve(d.data);
+ 				} else {
+ 					const msg = (d && d.msg) || '请求失败';
+ 					if (options.hint !== false) pageHelper.showModal(msg);
+ 					reject(d || { code: -1, msg });
+ 				}
+ 			},
+ 			fail(err) {
+ 				if (options.title) wx.hideLoading();
+ 				const msg = (err && err.errMsg) || '网络错误';
+ 				if (options.hint !== false) pageHelper.showModal(msg);
+ 				reject({ code: -1, msg });
+ 			}
+ 		});
+ 	});
+ }
+
  module.exports = {
  	CODE,
  	dataList,
@@ -430,6 +488,7 @@
  	callCloudSumbit,
  	callCloudData,
  	callCloudSumbitAsync,
+ 	callApi,
  	transTempPics,
  	transTempPicOne
  }

@@ -12,7 +12,7 @@
 		</view>
 
 		<view class="big-box">
-			<block wx:if="{{showMind}}">
+			<view hidden="{{!showMind}}">
 				<view class="article-box padding-project">
 					<view class="intro-card card-project shadow-project">
 						<view class="margin-bottom-sm text-grey text-s" wx:if="{{room.ROOM_DESC}}">{{room.ROOM_DESC}}</view>
@@ -29,52 +29,93 @@
 						</block>
 					</view>
 				</view>
-			</block>
+			</view>
 
-			<block wx:if="{{showTime}}">
-				<view wx:if="{{!room.STUDY_DAYS_SET || room.STUDY_DAYS_SET.length == 0}}" class="meet-no-time text-grey">
-					<text class="icon-emoji"></text>
-					<view>暂无可预约时段</view>
+			<view hidden="{{!showTime}}">
+				<!-- 日历区域 -->
+				<view class="calendar-section">
+					<view class="cal-header">
+						<view class="cal-arrow" bindtap="bindCalPrev">◀</view>
+						<view class="cal-title">{{calTitle}}</view>
+						<view class="cal-arrow" bindtap="bindCalNext">▶</view>
+					</view>
+					<view class="cal-weekdays">
+						<view class="cal-wd" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</view>
+					</view>
+					<view class="cal-grid">
+						<view wx:for="{{calCells}}" wx:key="idx"
+							class="cal-cell {{item.selected?'selected':''}} {{item.today?'today':''}} {{item.past?'past':''}} {{!item.day?'empty':''}}"
+							bindtap="bindCalDayTap" data-date="{{item.dateStr}}">
+							<text wx:if="{{item.day}}">{{item.day}}</text>
+							<view wx:if="{{item.today}}" class="cal-today-dot"></view>
+						</view>
+					</view>
 				</view>
 
-				<view wx:if="{{room.STUDY_DAYS_SET && room.STUDY_DAYS_SET.length > 0}}" class="vertical-box">
-					<scroll-view class="vertical-nav nav" scroll-y scroll-with-animation scroll-top="{{verticalNavTop}}" style="height:calc(100vh - 193rpx);">
-						<view class="item text-cut {{dayIdx==tabCur?'cur text-project':''}}" wx:for="{{room.STUDY_DAYS_SET}}" wx:key="key" wx:for-item="dayItem" wx:for-index="dayIdx" bindtap='bindTabSelectTap' data-idx="{{dayIdx}}" wx:if="{{dayItem.times.length>0||canNullTime}}">
-							{{dayItem.day}}
+				<!-- 选中日期的时段 + 座位 -->
+				<view class="day-section">
+					<view class="day-label">
+						<text class="day-label-text">{{selectedDayLabel}}</text>
+					</view>
+
+					<!-- 座位区域：保持固定结构，用 loading 遮罩 -->
+					<view class="seats-wrapper">
+						<!-- loading 遮罩层，覆盖在现有内容上 -->
+						<view class="seats-overlay" hidden="{{!seatsLoading}}">
+							<view class="loading-spinner"></view>
+							<text class="loading-text">加载中...</text>
 						</view>
-					</scroll-view>
 
-					<scroll-view class="vertical-main" scroll-y scroll-with-animation style="height:calc(100vh - 193rpx)">
-						<view class="vertical-main-box" wx:if="{{room.STUDY_DAYS_SET[tabCur]}}">
-							<view class="bar solid-bottom bg-white righ-tab-bar">
-								<view class="action right-tab-tilte text-black">{{room.STUDY_DAYS_SET[tabCur].dayDesc}}</view>
-							</view>
+						<!-- 空状态 -->
+						<view hidden="{{seatsLoading || (dayTimes && dayTimes.length > 0) || !hasDayData}}" class="slot-empty">
+							<text>该日暂无可预约时段</text>
+						</view>
 
-							<view wx:if="{{seatsLoading}}" class="text-center padding text-grey">
-								<text class="icon-loading margin-right-xs"></text>加载中...
-							</view>
+						<!-- 首次未加载提示 -->
+						<view hidden="{{hasDayData || seatsLoading}}" class="slot-empty">
+							<text>请选择上方日期查看</text>
+						</view>
 
-							<view class="text-list" wx:if="{{!seatsLoading}}">
-								<view class="item text-grey" wx:if="{{room.STUDY_DAYS_SET[tabCur].times.length==0&&canNullTime}}">暂无可预约时段</view>
-
-								<view class="item" wx:for="{{room.STUDY_DAYS_SET[tabCur].times}}" wx:key="key" wx:for-item="itm" wx:for-index="idx">
-									<view class="time-text limit {{itm.error?'error':''}}">
-										<view class="slot-time">{{itm.start}}～{{itm.end}}</view>
-										<block wx:if="{{itm.error}}"><text class="limit-text">{{itm.error}}</text></block>
-										<text wx:else class='limit-text'>点击空闲座位预约</text>
+						<!-- 时段列表 -->
+						<view class="slot-list" hidden="{{!dayTimes || dayTimes.length === 0}}">
+							<view class="slot-card" wx:for="{{dayTimes}}" wx:key="key" wx:for-item="itm" wx:for-index="idx">
+								<view class="slot-header">
+									<view class="slot-time-range">
+										<text class="time-val">{{itm.start}}</text>
+										<text class="time-sep">—</text>
+										<text class="time-val">{{itm.end}}</text>
 									</view>
-									<view class="padding-top-sm flex flex-wrap" wx:if="{{!itm.error && itm.seats}}">
-										<view wx:for="{{itm.seats}}" wx:key="_id" wx:for-item="st" class="margin-xs">
-											<view class="seat-tag {{st.free?'free':'busy'}}" bindtap="bindSeatTap" data-dayidx="{{tabCur}}" data-timeidx="{{idx}}" data-seatid="{{st._id}}">{{st.SEAT_LABEL}}</view>
-										</view>
+									<view wx:if="{{itm.error}}" class="slot-badge expired-badge">{{itm.error}}</view>
+									<view wx:elif="{{itm.seatSummary}}" class="slot-badge avail-badge">余{{itm.seatSummary}}</view>
+								</view>
+
+								<view class="seat-legend">
+									<view class="legend-item"><view class="legend-dot free-dot"></view><text>可选</text></view>
+									<view class="legend-item"><view class="legend-dot partial-dot"></view><text>部分可约</text></view>
+									<view class="legend-item"><view class="legend-dot booked-dot"></view><text>已约满</text></view>
+									<view wx:if="{{itm.error}}" class="legend-item"><view class="legend-dot disabled-dot"></view><text>不可用</text></view>
+								</view>
+
+								<view class="seat-grid">
+									<view wx:for="{{itm.seats}}" wx:key="_id" wx:for-item="st"
+										class="seat-item {{st.status === 'free' ? 'free' : st.status === 'partial' ? 'partial' : st.status === 'booked' ? 'booked' : 'disabled'}}"
+										bindtap="bindSeatTap"
+										data-timeidx="{{idx}}" data-seatid="{{st._id}}">
+										<text class="seat-label">{{st.SEAT_LABEL}}</text>
+										<text class="seat-status-text" wx:if="{{st.status === 'booked'}}">约满</text>
+										<text class="seat-status-text" wx:elif="{{st.status === 'partial'}}">部分可约</text>
+										<text class="seat-status-text" wx:elif="{{st.status === 'expired'}}">已过</text>
 									</view>
+								</view>
+
+								<view wx:if="{{!itm.seats || itm.seats.length === 0}}" class="slot-no-seat">
+									<text>暂无座位数据</text>
 								</view>
 							</view>
 						</view>
-					</scroll-view>
+					</view>
 				</view>
-			</block>
+			</view>
 		</view>
 	</view>
-	<button wx:if="{{topShow}}" class="btn-fixed bg-gray text-gray btn-top" bindtap="bindTopTap" style="bottom:60rpx"><text class="icon-top"></text></button>
 </template>

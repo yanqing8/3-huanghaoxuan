@@ -6,7 +6,7 @@ module.exports = {
 
 	MEET_NAME: '活动/预约', 
  
-	MENU_ITEM: ['首页', '活动日历', '我的'], // 第1,4,5菜单
+	MENU_ITEM: ['首页', '我的'],
 
 	NEWS_CATE: '1=本馆动态,4=服务指南',
 	MEET_TYPE: '1=进馆预约,2=活动讲座',

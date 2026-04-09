@@ -1,92 +1,38 @@
-const cloudHelper = require('../helper/cloud_helper.js');
 const pageHelper = require('../helper/page_helper.js');
+const cloudHelper = require('../helper/cloud_helper.js');
+const setting = require('../setting/setting.js');
 
 module.exports = Behavior({
-
-	/**
-	 * 页面的初始数据
-	 */
 	data: {
-		isLoad: false
+		isLoad: false,
 	},
-
 	methods: {
-		/**
-		 * 生命周期函数--监听页面加载
-		 */
-		onLoad: async function (options) {
+		onLoad: async function () {
 			const accountInfo = wx.getAccountInfoSync();
-			this.setData({
-				accountInfo
-			});
-
-			this._loadDetail();
-		},
-
-		_loadDetail: async function () {
-			let opts = {
-				title: 'bar'
-			}
-			let about = await cloudHelper.callCloudData('home/setup_all', {}, opts);
-			if (!about) {
+			try {
+				const setup = await cloudHelper.callApi('GET', '/api/user/setup', null, { hint: false });
+				const pics = (setup && setup.SETUP_ABOUT_PIC) || [];
 				this.setData({
-					isLoad: null
+					accountInfo,
+					isLoad: true,
+					about: {
+						SETUP_ABOUT: (setup && setup.SETUP_ABOUT) || '自习室预约平台',
+						SETUP_ABOUT_PIC: pics.map(setting.fixUrl),
+					},
 				});
-				return;
+			} catch (err) {
+				this.setData({
+					accountInfo,
+					isLoad: true,
+					about: {
+						SETUP_ABOUT: '自习室预约平台',
+						SETUP_ABOUT_PIC: [],
+					},
+				});
 			}
-
-			if (about) this.setData({
-				about,
-				isLoad: true
-			});
 		},
-
-		/**
-		 * 生命周期函数--监听页面初次渲染完成
-		 */
-		onReady: function () {
-
-		},
-
-		/**
-		 * 生命周期函数--监听页面显示
-		 */
-		onShow: function () {
-
-		},
-
-		/**
-		 * 生命周期函数--监听页面隐藏
-		 */
-		onHide: function () {
-
-		},
-
-		/**
-		 * 生命周期函数--监听页面卸载
-		 */
-		onUnload: function () {
-
-		},
-
-		/**
-		 * 页面相关事件处理函数--监听用户下拉动作
-		 */
-		onPullDownRefresh: function () {
-			this._loadDetail();
-			wx.stopPullDownRefresh();
-		},
-
-
-		/**
-		 * 用户点击右上角分享
-		 */
-		onShareAppMessage: function () {
-
-		},
-
 		url: function (e) {
 			pageHelper.url(e, this);
-		}
-	}
-})
+		},
+	},
+});
