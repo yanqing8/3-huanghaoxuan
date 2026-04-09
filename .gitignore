@@ -56,6 +56,5 @@ admin-vue3/dist/
 # ========================
 # Upload / Runtime
 # ========================
-LibOrder-java/uploads/
 logs/
 *.tmp
