@@ -1,0 +1,47 @@
+<block wx:if="{{isAdmin}}">
+	<cmpt-comm-list type="admin-study" search="{{search}}" _menus="{{sortMenus}}" _items="{{sortItems}}" route="admin/study_room_list" sortMenusDefaultIndex="0" topBottom="50" placeholder="搜索自习室" bind:list="bindCommListCmpt">
+		<view slot="searchEnd">
+			<button bindtap="url" data-url="../edit/admin_study_edit" class="create-room-btn"><text class="icon-roundadd margin-right-xxs"></text>创建自习室</button>
+		</view>
+		<view class="admin-comm-list">
+			<view wx:if="{{dataList && dataList.total}}" class="load text-grey">共有{{dataList.total}}条记录</view>
+			<view class="item" wx:for="{{dataList.list}}" wx:key="key">
+				<view class="header">
+					<view class="left text-cut">
+						<text wx:if="{{item.ROOM_ORDER==0}}" class="text-black" style="font-weight:normal;font-size:24rpx">[置顶]</text>
+						{{item.ROOM_TITLE}}
+					</view>
+				</view>
+				<view class="info">
+					<view class="info-item">
+						<view class="title">状态</view>
+						<view class="mao">：</view>
+						<view class="content">
+							<text wx:if="{{item.ROOM_STATUS==1}}" class="text-black">开放预约</text>
+							<text wx:elif="{{item.ROOM_STATUS==9}}" class="text-grey">停止(可见)</text>
+							<text wx:elif="{{item.ROOM_STATUS==10}}" class="text-grey">已关闭</text>
+						</view>
+					</view>
+					<view class="info-item">
+						<view class="title">可约日期</view>
+						<view class="mao">：</view>
+						<view class="content {{item.leaveDay==0?'text-grey':''}}">{{item.leaveDay}}天</view>
+					</view>
+					<view class="info-item">
+						<view class="title">更新</view>
+						<view class="mao">：</view>
+						<view class="content">{{item.ROOM_EDIT_TIME}}</view>
+					</view>
+					<view class="oprt">
+						<view bindtap="url" data-url="../edit/admin_study_edit?id={{item._id}}" class="btn margin-right-s"><text class="icon-settings margin-right-xxs text-blue"></text>设置</view>
+						<view bindtap="url" data-url="../seat/admin_study_seat?id={{item._id}}" class="btn margin-right-s">座位</view>
+						<view bindtap="bindStatusSelectTap" data-id="{{item._id}}" class="btn margin-right-s"><text class="icon-cascades margin-right-xxs text-orange"></text>状态</view>
+						<view bindtap="bindMoreSelectTap" data-id="{{item._id}}" class="btn">更多</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		<import src="../../../../tpls/public/list_load_tpl.wxml" />
+		<template is="listLoadTpl" data="{{skin:'text-grey',dataList}}" />
+	</cmpt-comm-list>
+</block>

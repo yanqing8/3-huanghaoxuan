@@ -1,0 +1,16 @@
+@import '../../../../style/project/base/admin.wxss';
+
+/* pages/admin/study/edit/admin_study_edit.wxss */
+
+.main-admin {
+	padding-top: 16rpx;
+}
+
+.form-textarea {
+	flex: 1;
+	height: 150rpx;
+	font-size: 28rpx;
+	color: #445066;
+	line-height: 1.6;
+	padding: 16rpx 0;
+}

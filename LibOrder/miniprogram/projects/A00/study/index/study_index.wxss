@@ -1,0 +1,51 @@
+@import "../../../../style/project/base/appt.wxss";
+@import "../../skin/skin.wxss";
+
+page {
+	background: #f5f7fb;
+}
+
+.study-list-wrap {
+	padding-top: 24rpx;
+}
+
+.study-card {
+	display: flex;
+	background: #fff;
+	border-radius: 18rpx;
+	overflow: hidden;
+	margin-bottom: 20rpx;
+}
+
+.study-card .cover {
+	width: 220rpx;
+	height: 180rpx;
+	background: #eef3fb;
+}
+
+.study-card .info {
+	flex: 1;
+	padding: 18rpx 20rpx;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.study-card .title {
+	font-size: 30rpx;
+	font-weight: 600;
+	color: #1f2d3d;
+	line-height: 1.4;
+}
+
+.study-card .desc {
+	font-size: 24rpx;
+	color: #66758a;
+	line-height: 1.5;
+	margin: 8rpx 0;
+}
+
+.study-card .meta {
+	font-size: 24rpx;
+	line-height: 1.6;
+}

@@ -1,0 +1,9 @@
+{
+	"usingComponents": {
+		"cmpt-form-set": "../../../../cmpts/public/form/form_set/form_set_cmpt"
+	},
+	"navigationBarBackgroundColor": "#2499f2",
+	"navigationBarTextStyle": "white",
+	"enablePullDownRefresh": true,
+	"navigationBarTitleText": "自习室"
+}

@@ -1,0 +1,38 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  datasource:
+    # characterEncoding 须为 Java 字符集名 UTF-8（勿写 utf8mb4）；库表仍用 utf8mb4_unicode_ci
+    url: jdbc:mysql://127.0.0.1:3306/liborder?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai
+    username: root
+    password: "123456"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 30MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: input
+
+app:
+  jwt-secret: "change-me-in-production-use-long-random-string-liborder-2026"
+  jwt-user-expire-days: 14
+  admin-name: admin
+  admin-password: "123456"
+  admin-token-expire-seconds: 7200
+  default-pid: A00
+  file-upload-dir: ${user.dir}/uploads
+  public-base-url: http://127.0.0.1:8080
+  # 微信小程序（登录、手机号），不配置则仅本地联调可用手动 token
+  wx:
+    app-id: "wxd0a18d8bddd5ee8a"
+    app-secret: "d57dab5b81d6ac7c37a3afe8134280e5"

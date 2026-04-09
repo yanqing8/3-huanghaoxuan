@@ -1,0 +1,55 @@
+<view wx:if="{{id&&isLoad===null}}" class="margin-top load notexist text-l text-grey"></view>
+<view wx:if="{{id&&isLoad===false}}" class="margin-top load loading text-l text-grey"></view>
+<block wx:if="{{isAdmin&&(id&&isLoad || !id)}}">
+	<view class="main-admin">
+		<view class="form-box shadow">
+			<view class="form-group">
+				<view class="title must">自习室名称</view>
+				<input placeholder="名称" placeholder-class="phc" model:value="{{formTitle}}" maxlength="50"></input>
+			</view>
+			<view class="form-group">
+				<view class="title">简介</view>
+				<textarea class="form-textarea" placeholder="选填，展示在须知上方" model:value="{{formDesc}}" maxlength="500"></textarea>
+			</view>
+			<view id="formStyleSet" class="form-group arrow" bindtap="url" data-url="../../meet/cover/admin_meet_cover">
+				<view class="title must">封面图</view>
+				<view wx:if="{{formStyleSet.pic}}" class="form-text"></view>
+				<view wx:else class="form-text text-orange">请设置封面</view>
+			</view>
+			<view class="form-group arrow" bindtap="url" data-url="../../meet/content/admin_meet_content">
+				<view class="title must">详细介绍</view>
+				<view wx:if="{{contentDesc==='未填写'}}" class="form-text text-orange">未填写</view>
+				<view wx:else class="form-text">{{contentDesc}}</view>
+			</view>
+			<view class="form-group">
+				<view class="title must">排序号</view>
+				<input placeholder="数字越小越靠前" type="digit" placeholder-class="phc" model:value="{{formOrder}}" maxlength="4"></input>
+			</view>
+		</view>
+
+		<view id="formDaysSet" class="form-box shadow">
+			<view bindtap="url" data-url="../time/admin_study_time" class="form-group arrow">
+				<view class="title must">可预约时段</view>
+				<view wx:if="{{formDaysSet.length}}" class="form-text text-admin">{{formDaysSet.length}}天</view>
+				<view wx:else class="form-text text-orange">请配置</view>
+			</view>
+			<view wx:if="{{id}}" class="form-group arrow" bindtap="url" data-url="../seat/admin_study_seat?id={{id}}">
+				<view class="title must">座位管理</view>
+				<view class="form-text text-admin">添加/编辑座位编号</view>
+			</view>
+			<view wx:else class="form-group">
+				<view class="title text-grey text-normal">创建成功后再管理座位</view>
+			</view>
+		</view>
+
+		<view class="form-box shadow">
+			<view class="form-group">
+				<view class="title must">用户填写资料 <text class="text-grey text-normal">({{formFormSet.length}}项)</text></view>
+			</view>
+			<cmpt-form-set id="form-set" bind:formset="bindFormSetCmpt" fields="{{formFormSet}}" />
+		</view>
+
+		<button wx:if="{{!id}}" bindtap="bindFormAddSubmit" class="btn-admin margin-top-l">创建</button>
+		<button wx:else bindtap="bindFormEditSubmit" class="btn-admin margin-top-l">保存</button>
+	</view>
+</block>

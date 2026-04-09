@@ -1,0 +1,2 @@
+<import src="../../../../tpls/project/my_study_detail_tpl.wxml" />
+<template is="myStudyDetailTpl" data="{{skin,id,isLoad,isShowHome,join,qrImageData}}" />

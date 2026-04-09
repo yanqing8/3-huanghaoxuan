@@ -1,0 +1,2 @@
+<import src="../../../../tpls/project/study_detail_tpl.wxml" />
+<template is="studyDetailTpl" data="{{id,isLoad,skin,mainCur,showMind,showTime,tabCur,verticalNavTop,room,canNullTime,topShow,seatsLoading}}" />

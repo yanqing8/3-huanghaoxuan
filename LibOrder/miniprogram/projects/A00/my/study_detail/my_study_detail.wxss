@@ -1,0 +1,23 @@
+@import "../../../../style/project/base/detail.wxss";
+@import "../../skin/skin.wxss";
+@import "../../../../style/project/my_join_detail_base.wxss";
+
+page {
+	background: #f5f7fb;
+}
+
+.text-pic-list-box .item,
+.info-list-box .item {
+	border-radius: 16rpx;
+}
+
+.text-pic-list-box .item .title {
+	font-size: 30rpx;
+	font-weight: 700;
+	color: #1f2d3d;
+}
+
+.text-pic-list-box .item .author {
+	margin-top: 10rpx;
+	color: #657589;
+}

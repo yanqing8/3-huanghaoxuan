@@ -1,0 +1,78 @@
+<view wx:if="{{isAdmin}}" class="main-admin padding-project">
+
+	<!-- batch add card -->
+	<view class="form-box shadow margin-bottom batch-card">
+		<view class="card-title">批量添加座位</view>
+
+		<view class="form-row">
+			<view class="form-col">
+				<view class="field-label">座位前缀</view>
+				<input class="field-input" placeholder="如 A、座" value="{{prefix}}" bindinput="bindPrefixInput" />
+			</view>
+		</view>
+
+		<view class="form-row three-col">
+			<view class="form-col">
+				<view class="field-label">起始序号</view>
+				<input class="field-input" type="number" placeholder="1" value="{{numStart}}" bindinput="bindNumStartInput" />
+			</view>
+			<view class="form-col">
+				<view class="field-label">结束序号</view>
+				<input class="field-input" type="number" placeholder="20" value="{{numEnd}}" bindinput="bindNumEndInput" />
+			</view>
+			<view class="form-col">
+				<view class="field-label">序号位数</view>
+				<input class="field-input" type="number" placeholder="2" value="{{padLen}}" bindinput="bindPadLenInput" />
+			</view>
+		</view>
+
+		<view wx:if="{{previewList.length>0}}" class="preview-section">
+			<view class="preview-head">
+				<text class="preview-title">预览（共 {{previewList.length}} 个）</text>
+			</view>
+			<view class="preview-tags">
+				<view wx:for="{{previewList}}" wx:key="label" class="preview-tag {{item.dup?'dup':''}}">
+					{{item.label}}
+					<text wx:if="{{item.dup}}" class="dup-mark">已存在</text>
+				</view>
+			</view>
+		</view>
+
+		<button bindtap="bindBatchAdd" class="btn-admin batch-btn" disabled="{{previewList.length===0}}">批量添加</button>
+	</view>
+
+	<!-- seat list -->
+	<view class="section-title">已有座位（{{list.length}}）</view>
+
+	<view class="seat-grid" wx:if="{{list.length>0}}">
+		<view class="seat-card {{item.SEAT_ENABLED==1?'enabled':'disabled'}}" wx:for="{{list}}" wx:key="_id">
+
+			<!-- normal mode -->
+			<block wx:if="{{editId!==item._id}}">
+				<view class="seat-top">
+					<view class="seat-label">{{item.SEAT_LABEL}}</view>
+					<view class="seat-status {{item.SEAT_ENABLED==1?'on':'off'}}">{{item.SEAT_ENABLED==1?'启用':'停用'}}</view>
+				</view>
+				<view class="seat-actions">
+					<view bindtap="bindEditStart" data-id="{{item._id}}" data-label="{{item.SEAT_LABEL}}" class="act-btn edit">编辑</view>
+					<view bindtap="bindToggle" data-id="{{item._id}}" data-en="{{item.SEAT_ENABLED}}" class="act-btn toggle">{{item.SEAT_ENABLED==1?'停用':'启用'}}</view>
+					<view bindtap="bindDel" data-id="{{item._id}}" class="act-btn del">删除</view>
+				</view>
+			</block>
+
+			<!-- edit mode -->
+			<block wx:if="{{editId===item._id}}">
+				<view class="edit-row">
+					<input class="edit-input" value="{{editLabel}}" bindinput="bindEditLabelInput" focus="{{true}}" />
+				</view>
+				<view class="seat-actions">
+					<view bindtap="bindEditSave" class="act-btn save">保存</view>
+					<view bindtap="bindEditCancel" class="act-btn cancel">取消</view>
+				</view>
+			</block>
+
+		</view>
+	</view>
+
+	<view wx:if="{{list.length===0}}" class="empty-hint">暂无座位，请在上方批量添加</view>
+</view>

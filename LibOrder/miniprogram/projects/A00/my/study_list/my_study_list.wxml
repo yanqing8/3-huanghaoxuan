@@ -1,0 +1,2 @@
+<import src="../../../../tpls/project/my_study_list_tpl.wxml" />
+<template is="myStudyListTpl" data="{{skin,sortItems,sortMenus,dataList,search,isTotalMenu:true}}" />

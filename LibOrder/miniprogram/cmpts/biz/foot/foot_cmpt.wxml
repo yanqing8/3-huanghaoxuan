@@ -1,0 +1,3 @@
+<view class="site-footer">
+	<view class="info {{color}}">{{ver}}</view>
+</view>

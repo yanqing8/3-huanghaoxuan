@@ -1,0 +1,2 @@
+<import src="../../../../tpls/project/study_join_tpl.wxml" />
+<template is="studyJoinTpl" data="{{forms,id,isLoad,meet,start,end,canBook,greenLeftPct,greenWidthPct,yellowLeftPct,yellowWidthPct,startPct,endPct,ticks}}" />

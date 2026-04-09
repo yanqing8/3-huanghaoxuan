@@ -1,0 +1,80 @@
+<template name="studyDetailTpl">
+	<view wx:if="{{isLoad===null}}" class="margin-top load notexist text-l load-project"></view>
+	<view wx:if="{{isLoad===false}}" class="margin-top load loading text-l load-project"></view>
+
+	<view wx:if="{{isLoad}}" class="main">
+		<view class="top-area">
+			<view class="top-title text-cut">{{room.ROOM_TITLE}}</view>
+			<view class="top-menu">
+				<view bindtap="bindShowMindTap" class="item {{showMind?'cur text-project':''}}"><text class="icon-friend margin-right-xxs"></text>须知说明</view>
+				<view bindtap="bindShowTimeTap" class="item {{showTime?'cur text-project':''}}"><text class="icon-remind margin-right-xxs"></text>选座预约</view>
+			</view>
+		</view>
+
+		<view class="big-box">
+			<block wx:if="{{showMind}}">
+				<view class="article-box padding-project">
+					<view class="intro-card card-project shadow-project">
+						<view class="margin-bottom-sm text-grey text-s" wx:if="{{room.ROOM_DESC}}">{{room.ROOM_DESC}}</view>
+						<view class="line-tip">预约规则：请选择日期与时段后，点击绿色座位完成预约</view>
+					</view>
+					<view class="article card-project shadow-project margin-top" wx:if="{{room.ROOM_CONTENT && room.ROOM_CONTENT.length>0}}">
+						<block wx:for="{{room.ROOM_CONTENT}}" wx:key="key">
+							<view class="content" wx:if="{{item.type=='text'}}">
+								<text user-select="{{true}}">{{item.val}}</text>
+							</view>
+							<view class="pics" wx:if="{{item.type=='img'}}">
+								<image bindtap="url" data-type='img' data-url="{{item.val}}" show-menu-by-longpress="{{true}}" class="loading" mode='widthFix' lazy-load="true" src="{{item.val}}"></image>
+							</view>
+						</block>
+					</view>
+				</view>
+			</block>
+
+			<block wx:if="{{showTime}}">
+				<view wx:if="{{!room.STUDY_DAYS_SET || room.STUDY_DAYS_SET.length == 0}}" class="meet-no-time text-grey">
+					<text class="icon-emoji"></text>
+					<view>暂无可预约时段</view>
+				</view>
+
+				<view wx:if="{{room.STUDY_DAYS_SET && room.STUDY_DAYS_SET.length > 0}}" class="vertical-box">
+					<scroll-view class="vertical-nav nav" scroll-y scroll-with-animation scroll-top="{{verticalNavTop}}" style="height:calc(100vh - 193rpx);">
+						<view class="item text-cut {{dayIdx==tabCur?'cur text-project':''}}" wx:for="{{room.STUDY_DAYS_SET}}" wx:key="key" wx:for-item="dayItem" wx:for-index="dayIdx" bindtap='bindTabSelectTap' data-idx="{{dayIdx}}" wx:if="{{dayItem.times.length>0||canNullTime}}">
+							{{dayItem.day}}
+						</view>
+					</scroll-view>
+
+					<scroll-view class="vertical-main" scroll-y scroll-with-animation style="height:calc(100vh - 193rpx)">
+						<view class="vertical-main-box" wx:if="{{room.STUDY_DAYS_SET[tabCur]}}">
+							<view class="bar solid-bottom bg-white righ-tab-bar">
+								<view class="action right-tab-tilte text-black">{{room.STUDY_DAYS_SET[tabCur].dayDesc}}</view>
+							</view>
+
+							<view wx:if="{{seatsLoading}}" class="text-center padding text-grey">
+								<text class="icon-loading margin-right-xs"></text>加载中...
+							</view>
+
+							<view class="text-list" wx:if="{{!seatsLoading}}">
+								<view class="item text-grey" wx:if="{{room.STUDY_DAYS_SET[tabCur].times.length==0&&canNullTime}}">暂无可预约时段</view>
+
+								<view class="item" wx:for="{{room.STUDY_DAYS_SET[tabCur].times}}" wx:key="key" wx:for-item="itm" wx:for-index="idx">
+									<view class="time-text limit {{itm.error?'error':''}}">
+										<view class="slot-time">{{itm.start}}～{{itm.end}}</view>
+										<block wx:if="{{itm.error}}"><text class="limit-text">{{itm.error}}</text></block>
+										<text wx:else class='limit-text'>点击空闲座位预约</text>
+									</view>
+									<view class="padding-top-sm flex flex-wrap" wx:if="{{!itm.error && itm.seats}}">
+										<view wx:for="{{itm.seats}}" wx:key="_id" wx:for-item="st" class="margin-xs">
+											<view class="seat-tag {{st.free?'free':'busy'}}" bindtap="bindSeatTap" data-dayidx="{{tabCur}}" data-timeidx="{{idx}}" data-seatid="{{st._id}}">{{st.SEAT_LABEL}}</view>
+										</view>
+									</view>
+								</view>
+							</view>
+						</view>
+					</scroll-view>
+				</view>
+			</block>
+		</view>
+	</view>
+	<button wx:if="{{topShow}}" class="btn-fixed bg-gray text-gray btn-top" bindtap="bindTopTap" style="bottom:60rpx"><text class="icon-top"></text></button>
+</template>

@@ -1,0 +1,76 @@
+<template name="studyJoinTpl">
+	<view wx:if="{{isLoad===null}}" class="margin-top load notexist text-l load-project"></view>
+	<view wx:if="{{isLoad===false}}" class="margin-top load loading text-l load-project"></view>
+
+	<view wx:if="{{isLoad}}" class="main padding-project">
+		<view class="join-head card-project shadow-project">
+			<view class="title text-cut">{{meet.MEET_TITLE}}</view>
+			<view class="time" bindtap="url" data-type="back">
+				<text class="icon-calendar margin-right-xxs"></text>{{meet.dayDesc}}
+				<text class="tag small round bg-orange light margin-left-s">更换时段</text>
+			</view>
+		</view>
+
+		<view class="range-card card-project shadow-project margin-top">
+			<view class="range-header">
+				<view class="range-label">选择预约时间</view>
+				<view class="range-display">
+					<text class="range-val">{{start}}</text>
+					<text class="range-sep">~</text>
+					<text class="range-val">{{end}}</text>
+				</view>
+			</view>
+
+			<view wx:if="{{!canBook}}" class="no-slot-tip">
+				<text class="icon-info margin-right-xxs"></text>当前无可用时段（需 ≥ 10 分钟）
+			</view>
+
+			<block wx:if="{{canBook}}">
+				<view class="bar-touch"
+					catchtouchstart="bindBarTouch"
+					catchtouchmove="bindBarMove"
+					catchtouchend="bindBarEnd">
+
+					<view class="time-bar">
+						<view class="layer layer-red"></view>
+						<view class="layer layer-green" style="left:{{greenLeftPct}}%;width:{{greenWidthPct}}%"></view>
+						<view class="layer layer-yellow" style="left:{{yellowLeftPct}}%;width:{{yellowWidthPct}}%"></view>
+					</view>
+
+					<view class="thumb thumb-s" style="left:{{startPct}}%">
+						<view class="thumb-tip"><text>开始</text><text class="thumb-time">{{start}}</text></view>
+						<view class="thumb-dot"></view>
+					</view>
+					<view class="thumb thumb-e" style="left:{{endPct}}%">
+						<view class="thumb-tip"><text>结束</text><text class="thumb-time">{{end}}</text></view>
+						<view class="thumb-dot"></view>
+					</view>
+				</view>
+
+				<view class="ruler">
+					<block wx:for="{{ticks}}" wx:for-item="tk" wx:key="pct">
+						<view class="tick {{tk.major?'major':'minor'}}" style="left:{{tk.pct}}%">
+							<view class="tick-line"></view>
+							<text wx:if="{{tk.label}}" class="tick-txt">{{tk.label}}</text>
+						</view>
+					</block>
+				</view>
+
+				<view class="legend-row">
+					<view class="lg"><view class="lg-box red"></view><text>不可约</text></view>
+					<view class="lg"><view class="lg-box green"></view><text>可约</text></view>
+					<view class="lg"><view class="lg-box yellow"></view><text>已选</text></view>
+				</view>
+			</block>
+		</view>
+
+		<view class="form-box card-project shadow-project margin-top">
+			<view class="form-group">
+				<view class="line-desc">填写预约信息后提交（* 为必填项）</view>
+			</view>
+			<cmpt-form-show isConfirm="{{true}}" id="form-show" forms="{{meet.myForms}}" fields="{{meet.MEET_FORM_SET}}" bind:submit="bindSubmitCmpt" />
+		</view>
+
+		<button wx:if="{{canBook}}" bindtap="bindCheckTap" class="btn-base btn-project submit-btn">提交预约</button>
+	</view>
+</template>
