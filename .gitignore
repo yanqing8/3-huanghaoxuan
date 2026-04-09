@@ -49,6 +49,5 @@ yarn-error.log*
 # ========================
 # Upload / Runtime
 # ========================
-uploads/
 logs/
 *.tmp
